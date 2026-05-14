@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --m3-surface: #fdfbff;
+    --m3-on-surface: #1a1c1e;
+    --m3-surface-container: #f3f4f9;
+    --m3-primary: #0061a4;
+    --m3-secondary-container: #d1e4ff;
+    --m3-on-secondary-container: #001d36;
+    --m3-outline: #74777f;
+  }
+
+  .dark {
+    --m3-surface: #111318;
+    --m3-on-surface: #e2e2e6;
+    --m3-surface-container: #1e2025;
+    --m3-primary: #9fccff;
+    --m3-secondary-container: #004a77;
+    --m3-on-secondary-container: #d1e4ff;
+    --m3-outline: #8e9199;
+  }
+
+  body {
+    @apply antialiased transition-colors duration-300;
+    background-color: var(--m3-surface);
+    color: var(--m3-on-surface);
+  }
+}
+
+@layer components {
+  .m3-card {
+    @apply rounded-[28px] p-4 transition-all duration-300 border border-transparent;
+    background-color: var(--m3-surface-container);
+  }
+  
+  .m3-nav-item {
+    @apply relative flex flex-col items-center justify-center flex-1 h-full gap-1;
+  }
+
+  .m3-nav-indicator {
+    @apply absolute w-16 h-8 rounded-full -z-10 transition-all duration-300;
+    background-color: var(--m3-secondary-container);
+  }
+}

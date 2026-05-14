@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Helpers ---
+    function isValidUser(data) {
+      return data.id == request.auth.uid &&
+             data.email is string && data.email.size() <= 256 &&
+             data.displayName is string && data.displayName.size() <= 128 &&
+             data.createdAt is number &&
+             data.updatedAt is number;
+    }
+
+    function isValidPlaylist(data) {
+      return data.ownerId == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 128 &&
+             data.createdAt is number &&
+             data.updatedAt is number;
+    }
+
+    function isValidPlaylistTrack(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 256 &&
+             data.artist_name is string && data.artist_name.size() <= 256 &&
+             data.audio is string && data.audio.size() <= 2048 &&
+             data.addedAt is number;
+    }
+
+    // Connection Test
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Collections ---
+
+    // USERS
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && 
+                      incoming().updatedAt is number &&
+                      incoming().createdAt == existing().createdAt &&
+                      incoming().id == existing().id &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+    }
+
+    // PLAYLISTS
+    match /playlists/{playlistId} {
+      allow get: if isSignedIn() && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+                      isValidId(playlistId) && 
+                      isValidPlaylist(incoming());
+      
+      allow update: if isSignedIn() && 
+                      isOwner(existing().ownerId) &&
+                      incoming().ownerId == existing().ownerId &&
+                      incoming().createdAt == existing().createdAt &&
+                      incoming().updatedAt is number &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt']);
+      
+      allow delete: if isSignedIn() && isOwner(existing().ownerId);
+
+      // TRACKS inside Playlists
+      match /tracks/{trackId} {
+        function getPlaylist() {
+          return get(/databases/$(database)/documents/playlists/$(playlistId)).data;
+        }
+
+        allow list, get: if isSignedIn() && isOwner(getPlaylist().ownerId);
+        
+        allow create: if isSignedIn() && 
+                        isOwner(getPlaylist().ownerId) &&
+                        isValidId(trackId) &&
+                        isValidPlaylistTrack(incoming());
+        
+        allow delete: if isSignedIn() && isOwner(getPlaylist().ownerId);
+      }
+    }
+  }
+}

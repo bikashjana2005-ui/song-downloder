@@ -1,0 +1,6 @@
+{
+  "name": "MPE 3 Video Downloader",
+  "description": "A mobile-first video and music downloader and player for offline listening. Create playlists, organize your library, and share your favorite tracks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

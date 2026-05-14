@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile data",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "email", "createdAt", "updatedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User music playlists",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["id", "name", "ownerId", "createdAt", "updatedAt"]
+    },
+    "PlaylistTrack": {
+      "title": "Playlist Track",
+      "description": "A track inside a playlist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "artist_name": { "type": "string" },
+        "album_name": { "type": "string" },
+        "image": { "type": "string" },
+        "audio": { "type": "string" },
+        "duration": { "type": "number" },
+        "addedAt": { "type": "number" }
+      },
+      "required": ["id", "name", "artist_name", "audio", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user profiles"
+    },
+    "/playlists/{playlistId}": {
+      "schema": "Playlist",
+      "description": "Metadata for each playlist"
+    },
+    "/playlists/{playlistId}/tracks/{trackId}": {
+      "schema": "PlaylistTrack",
+      "description": "Tracks within a specific playlist"
+    }
+  }
+}
